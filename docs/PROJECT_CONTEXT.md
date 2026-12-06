@@ -16,6 +16,12 @@ Python 3.11 runs the project. pandas handles tables, NumPy checks numeric values
 | --- | --- |
 | README.md | Public project summary and setup instructions. |
 | requirements.txt | Pins the Python package versions. |
+| Dockerfile | Builds the non-root Python 3.11 API image. |
+| .dockerignore | Limits the Docker build context to the service files. |
+| render.yaml | Defines a free Render Docker web service and its health check. |
+| examples/flag.json | Synthetic request that returns flag. |
+| examples/no_flag.json | Synthetic request that returns no_flag. |
+| examples/README.md | Shows how to send both samples with curl. |
 | .gitignore | Ignores local environments, data, caches, and the context export. |
 | .github/workflows/tests.yml | Runs the test suite on Python 3.11. |
 | src/__init__.py | Marks the main source package. |
@@ -94,6 +100,7 @@ If you already have `.venv`, reuse the existing processed data and read the comm
 - [x] Phase 3 API, 32 automated tests, and Python 3.11 CI with a pip cache keyed by requirements.txt.
 - [x] Learning documentation and context exporter.
 - [x] Phase 2 modeling and evaluation with stratified 70/15/15, validation-only model and threshold selection, demographic ablation, and a single final test pass. The test set has 2,976 rows in common with the historical holdout, so it is not an independent external dataset. Phase 2 reserved its test rows from its own fitting and selection.
+- [x] Phase 4 deployment preparation, Render Blueprint, verified example requests, and portfolio README. The Docker image ran as a non-root user with no data folders, and both default and configured ports passed local checks.
 - [ ] Hosted deployment and fairness evaluation.
 
 ## End-of-phase documentation routine

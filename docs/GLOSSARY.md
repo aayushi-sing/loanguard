@@ -56,3 +56,9 @@
 | Input contract | The agreed names, types, and constraints for model inputs. | A request needs 23 integer fields, including PAY_0 and excluding ID. |
 | Inference | Using a fitted model to score new input. | The API scores one validated account from its JSON fields. |
 | Health endpoint | A route that reports whether a service can do its work. | GET /health shows whether the model pair loaded and which cutoff is active. |
+| Docker image | A package of the files and dependencies needed to start an application. | LoanGuard's image contains Uvicorn, the API, and the two model artifacts. |
+| Container | A running instance of an image. | The LoanGuard container serves /health and /predict. |
+| Build context | Files available for Docker to copy at build time. | .dockerignore keeps the raw workbook out of the build context. |
+| Non-root user | A user account without administrator privileges. | Uvicorn runs as appuser in the image. |
+| Blueprint | A file that declares how a hosting service should be configured. | render.yaml specifies a free Docker web service and /health. |
+| Cold start | The wait while an idle service starts again. | A free Render instance may take about a minute to wake up. |

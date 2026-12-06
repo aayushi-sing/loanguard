@@ -169,3 +169,21 @@ The service accepts 23 raw input fields and uses the Phase 2 model and threshold
 Validation and cleaning have different jobs. The API accepts integer education code 5, and cleaning changes it to 4 before the encoder sees it. The string "5" fails validation.
 
 ### My own notes
+
+## Phase 4 deployment preparation and README
+
+**What was built**
+
+The API can be packaged as a container with both saved artifacts. The repository includes a hosting configuration, two example requests, and a portfolio README.
+
+- `Dockerfile` uses Python 3.11 slim, installs the pinned requirements, copies the API and source plus the trained model and threshold, and starts Uvicorn as a non-root user. `PORT` controls the listening port and defaults to 8000.
+- `.dockerignore` keeps local files such as datasets, virtual environments, and Git history outside the build context.
+- `render.yaml` defines a free Docker web service and tells Render to health-check `/health`.
+- `examples/flag.json` and `examples/no_flag.json` are synthetic accounts with opposite decisions. `examples/README.md` shows the curl commands.
+- `README.md` explains the problem and workflow, reproduces the saved evaluation results, and documents usage and limitations.
+
+**Key concept**
+
+A container packages the files needed to run a service. For example, the API builds its input table from request JSON and uses the model and threshold stored in the image, so it can serve without the UCI workbook or processed CSV.
+
+### My own notes

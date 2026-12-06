@@ -56,3 +56,12 @@ See [measured cleaning decisions](cleaning_decisions.md) for the raw code freque
 | Point the app to an artifact directory and keep the loaded pair in app state. | One directory keeps both inputs together, and app state gives each app instance its own artifacts. | Configure two paths or load files for every request. |
 | Report unavailable artifacts with false and a null threshold on health, and HTTP 503 for prediction. Fail startup for inconsistent artifacts. | The app can expose health when a file is missing, while mismatched metadata is a configuration error. | Fail startup for every missing file, or continue with defaults. |
 | Exercise API tests against the committed model and test direct prediction with a tiny fitted pipeline. | Tests cover the real artifact contract and can run without the UCI data. | Build a fixture artifact for every API test. |
+
+## Phase 4 deployment preparation and README
+
+| Decision | Reason | Alternatives considered |
+| --- | --- | --- |
+| Use an allowlist in the Docker build context and copy the two artifact files explicitly. | Local datasets and generated files stay outside the build, while source and the matching artifacts are available at startup. | Use a blocklist alone or copy the full repository. |
+| Use a named system user and a shell command that replaces itself with Uvicorn. | The API needs no root privileges. The shell expands PORT and Uvicorn receives shutdown signals directly. | Use a numeric UID or a separate launch script. |
+| Use a checked-in Render Blueprint with a placeholder URL. | The Docker runtime, free plan, and health route are recorded together without provisioning a hosted service. | Document manual dashboard settings. |
+| Use two synthetic requests to show the two outcomes of the frozen cutoff. | Readers can reproduce API behavior without sharing any client record. | Copy example rows from the workbook or supply just one request. |
