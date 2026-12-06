@@ -1,0 +1,5 @@
+{
+  "roc_auc": 0.70635677288649,
+  "average_precision": 0.49186539748711866,
+  "balanced_accuracy": 0.6056442508076427
+}
