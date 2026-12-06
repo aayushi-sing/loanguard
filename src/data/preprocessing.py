@@ -38,16 +38,19 @@ def clean_marriage(values: pd.Series) -> pd.Series:
     return values.replace({0: 3})
 
 
+def clean_demographics(frame: pd.DataFrame) -> pd.DataFrame:
+    return frame.assign(
+        EDUCATION=clean_education(frame["EDUCATION"]),
+        MARRIAGE=clean_marriage(frame["MARRIAGE"]),
+    )
+
+
 def clean_dataset(frame: pd.DataFrame) -> pd.DataFrame:
     features, labels = prepare_dataset(frame)
     # Keep the observed repayment codes, including -2, -1, and 0, as numeric values.
-    return features.assign(
-        SEX=frame["SEX"],
-        EDUCATION=clean_education(frame["EDUCATION"]),
-        MARRIAGE=clean_marriage(frame["MARRIAGE"]),
-        AGE=frame["AGE"],
-        **{TARGET: labels},
-    ).loc[:, list(PROCESSED_COLUMNS)]
+    columns = ["SEX", "EDUCATION", "MARRIAGE", "AGE"]
+    cleaned = features.assign(**{column: frame[column] for column in columns}, **{TARGET: labels})
+    return clean_demographics(cleaned).loc[:, list(PROCESSED_COLUMNS)]
 
 
 def profile_dataset(frame: pd.DataFrame) -> dict[str, object]:

@@ -25,7 +25,7 @@ Python 3.11 runs the project. pandas handles tables, NumPy checks numeric values
 | src/models/__init__.py | Marks the model package. |
 | src/models/train.py | Splits the data, trains and compares pipelines, and evaluates the frozen winner. |
 | src/models/evaluate.py | Calculates classification metrics and searches for the cheapest validation cutoff. |
-| src/models/predict.py | Loads the trained pipeline and scores an account. |
+| src/models/predict.py | Loads the trained pipeline and threshold, prepares one record, and applies the decision rule. |
 | src/database/__init__.py | Marks the database package. |
 | src/database/db.py | Imports cleaned records into SQLite and runs the profiling queries. |
 | sql/.gitkeep | Preserves the SQL folder in Git. |
@@ -44,7 +44,7 @@ Python 3.11 runs the project. pandas handles tables, NumPy checks numeric values
 | data/processed/credit_cards.csv | Local modeling table created by preprocessing. |
 | data/processed/credit_cards.sqlite | Local database created during the SQL smoke test. |
 | artifacts/.gitkeep | Preserves the model artifact folder in Git. |
-| artifacts/model.joblib | Compressed Phase 2 evaluation pipeline, with 23 expected inputs. |
+| artifacts/model.joblib | Committed Phase 2 pipeline used by the API, with 23 expected inputs. |
 | reports/.gitkeep | Preserves the reports folder in Git. |
 | reports/data_profile.json | Records the measured raw and cleaned schemas and counts. |
 | reports/sql_profile.csv | Stores six sets of SQL aggregate results. |
@@ -82,7 +82,7 @@ py -3.11 -m venv .venv
 .venv/Scripts/python.exe -m pytest
 ```
 
-If you already have `.venv`, reuse the existing processed data and read the committed Phase 2 reports. The training command guards the recorded test run against reruns in the same report directory. The existing API still accepts the earlier 19-field input and uses a 0.5 cutoff. It requires a compatible earlier artifact to serve predictions. To refresh and share the learning material, run `.venv/Scripts/python.exe scripts/export_context.py` and upload the generated `context_export.txt`. You can ask the assistant to explain one phase at a time, quiz you, and point to relevant files.
+If you already have `.venv`, reuse the existing processed data and read the committed Phase 2 reports. The training command guards the recorded test run against reruns in the same report directory. The API uses the committed Phase 2 pipeline and saved threshold. From the repository root, run `.venv/Scripts/python.exe -m uvicorn api.main:app` and open `http://127.0.0.1:8000/docs`. With the default artifact location, the API and tests work without a data download. Set `LOANGUARD_ARTIFACT_DIR` to use a different directory containing both files. To refresh and share the learning material, run `.venv/Scripts/python.exe scripts/export_context.py` and upload the generated `context_export.txt`. You can ask the assistant to explain one phase at a time, quiz you, and point to relevant files.
 
 ## Current status
 
@@ -91,7 +91,7 @@ If you already have `.venv`, reuse the existing processed data and read the comm
 - [x] Phase 1 data profiling, demographic cleaning, and six aggregate SQL profiles. The data contains 6,636 defaults (22.12%) and no missing cells. The processed CSV keeps all demographics and excludes only ID.
 - [x] Earlier 80/20 baseline archived. Phase 2 replaced its evaluation workflow.
 - [x] SQLite import, default-rate query, and local FastAPI service.
-- [x] Fifteen automated tests and a GitHub Actions workflow. Tests passed locally.
+- [x] Phase 3 API, 32 automated tests, and Python 3.11 CI with a pip cache keyed by requirements.txt.
 - [x] Learning documentation and context exporter.
 - [x] Phase 2 modeling and evaluation with stratified 70/15/15, validation-only model and threshold selection, demographic ablation, and a single final test pass. The test set has 2,976 rows in common with the historical holdout, so it is not an independent external dataset. Phase 2 reserved its test rows from its own fitting and selection.
 - [ ] Hosted deployment and fairness evaluation.

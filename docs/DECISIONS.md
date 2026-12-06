@@ -46,3 +46,13 @@ See [measured cleaning decisions](cleaning_decisions.md) for the raw code freque
 | Use validation average precision for boosting permutation importance, with five repeats and seed 42. | Repeating each shuffle shows variability. Scoring on validation measures what happens on rows outside the fit. | Use training importance or inspect tree split counts. |
 | Archive the old report, compress the final pipeline, and record the test run in a guard file. | History remains available and the saved artifact stays compact. A repeat invocation using the same report path exits before evaluation. | Delete the old report or rely on a manual reminder to avoid reruns. |
 | Keep the existing serving contract separate from Phase 2 evaluation. | The Phase 2 winner uses demographics and an independently chosen cutoff. Existing API tests exercise their earlier input contract using synthetic data. | Change request schemas and threshold loading in a later phase. |
+
+## Phase 3 prediction API, tests, and CI
+
+| Decision | Reason | Alternatives considered |
+| --- | --- | --- |
+| Use fitted feature names for record construction and check the metadata and request schema against them at startup. | The fitted order is the source of truth, and incompatible files fail early. | Trust the count or hard-code a second independent feature list in inference. |
+| Share a pure demographic cleanup function between training data preparation and inference. | Raw codes can be accepted by the API while the fitted encoder receives the same codes and integer dtypes as training. | Repeat the mappings in the API or require callers to send only cleaned codes. |
+| Point the app to an artifact directory and keep the loaded pair in app state. | One directory keeps both inputs together, and app state gives each app instance its own artifacts. | Configure two paths or load files for every request. |
+| Report unavailable artifacts with false and a null threshold on health, and HTTP 503 for prediction. Fail startup for inconsistent artifacts. | The app can expose health when a file is missing, while mismatched metadata is a configuration error. | Fail startup for every missing file, or continue with defaults. |
+| Exercise API tests against the committed model and test direct prediction with a tiny fitted pipeline. | Tests cover the real artifact contract and can run without the UCI data. | Build a fixture artifact for every API test. |

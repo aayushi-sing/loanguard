@@ -5,10 +5,10 @@ import numpy as np
 import pandas as pd
 
 from src.data.ingestion import TARGET
-from src.data.preprocessing import FEATURES
+from src.data.preprocessing import FEATURES, clean_dataset
 from src.models.evaluate import minimum_cost_threshold
-from src.models.predict import load_model
-from src.models.train import MODEL_COLUMNS, build_pipeline, split_indices
+from src.models.predict import inference_frame, load_model, load_model_artifacts, predict_one
+from src.models.train import CATEGORICAL, MODEL_COLUMNS, build_pipeline, split_indices
 
 
 def test_pipeline_trains_and_probabilities_survive_round_trip(
@@ -49,3 +49,34 @@ def test_dummy_predicts_only_the_majority_class(sample_data: pd.DataFrame) -> No
     features = frame.loc[:, list(FEATURES)]
     model = build_pipeline("dummy", FEATURES).fit(features, frame[TARGET])
     assert set(model.predict(features)) == {0}
+
+def test_inference_matches_training_frame_and_fitted_categories(sample_data: pd.DataFrame) -> None:
+    model, _ = load_model_artifacts(Path(__file__).resolve().parents[1] / "artifacts")
+    raw = sample_data.iloc[[0]].assign(SEX=2, EDUCATION=5, MARRIAGE=0, AGE=25)
+    ordered = list(model.feature_names_in_)
+    expected = clean_dataset(raw).loc[:, ordered]
+    record = dict(reversed(list(raw.loc[:, ordered].iloc[0].items())))
+    actual = inference_frame(model, record)
+    pd.testing.assert_frame_equal(actual, expected)
+    assert actual.columns.tolist() == ordered
+    assert set(actual.dtypes.astype(str)) == {"int64"}
+    encoder = model.named_steps["preprocessing"].named_transformers_["categorical"]
+    assert [category.tolist() for category in encoder.categories_] == [
+        [1, 2], [1, 2, 3, 4], [1, 2, 3],
+    ]
+    np.testing.assert_array_equal(
+        encoder.transform(actual[list(CATEGORICAL)]),
+        [[0, 1, 0, 0, 0, 1, 0, 0, 1]],
+    )
+
+
+def test_predict_one_uses_supplied_model_and_inclusive_threshold(sample_data: pd.DataFrame) -> None:
+    raw = sample_data.assign(SEX=2, EDUCATION=5, MARRIAGE=0, AGE=25)
+    features = clean_dataset(raw).loc[:, list(MODEL_COLUMNS)]
+    model = build_pipeline("logistic_unweighted", MODEL_COLUMNS).fit(features, raw[TARGET])
+    record = raw.loc[0, list(MODEL_COLUMNS)].to_dict()
+    probability = float(model.predict_proba(features.iloc[[0]])[0, 1])
+    assert predict_one(model, probability, record) == {
+        "risk_probability": probability, "decision": "flag", "threshold": probability,
+    }
+    assert predict_one(model, 1.0, record)["decision"] == "no_flag"

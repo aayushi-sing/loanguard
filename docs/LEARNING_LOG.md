@@ -139,3 +139,33 @@ Five pipelines are compared on validation rows. The winner and its validation-se
 Thresholds trade one kind of mistake for another. If missed defaults cost five units and false alerts cost one, two missed defaults and eight false alerts cost 18 units. Three missed defaults and one false alert cost 16 units. The ratio is an assumption for this exercise.
 
 ### My own notes
+
+## Phase 3 prediction API, tests, and CI
+
+**What was built**
+
+The service accepts 23 raw input fields and uses the Phase 2 model and threshold. Both artifacts are loaded once per app startup. No raw workbook or processed table is needed to serve predictions.
+
+**Request lifecycle**
+
+1. A client sends a JSON object to `POST /predict`.
+2. Pydantic checks every required field, integer type, and allowed range and rejects extra fields. An invalid request returns HTTP 422.
+3. The shared cleanup maps undocumented education and marriage values to their documented other categories. The model input builder prepares a one-row table in the fitted model's exact column order with the same integer dtype as training. In code, the ordered table is assembled first and the cleanup preserves its layout.
+4. The saved scikit-learn pipeline applies its fitted transformations and computes the score for class 1, next-month default.
+5. The score is compared with the saved threshold. At or above it gives `flag`; below it gives `no_flag`.
+6. The API returns the score, decision, threshold, and portfolio disclaimer as JSON.
+
+**Files and functions**
+
+- `src/data/preprocessing.py` adds `clean_demographics`, which calls the existing education and marriage rules for both the training table and prediction input.
+- In `src/models/predict.py`, `load_model` opens the trusted model file, `load_model_artifacts` loads the pair and checks compatibility, `inference_frame` builds and cleans the ordered integer table, and `predict_one` scores it and applies the saved decision rule. `PredictionResult` names the three values returned by the prediction function.
+- In `api/schemas.py`, `CreditCardRecord` specifies the 23 fields and their constraints. `Prediction` describes the four response fields.
+- In `api/main.py`, `create_app` configures `lifespan`, which loads and stores the pair. `health` reports readiness and threshold. `predict` calls the pure prediction entry point with app-scoped artifacts.
+- `tests/test_api.py` checks valid and invalid JSON, health, category recoding, and service behavior with only the two artifact files present. `tests/test_model.py` checks training and inference frame parity, fitted categories, and an inclusive threshold using a tiny pipeline.
+- `.github/workflows/tests.yml` installs pinned dependencies on Python 3.11 and runs pytest on pushes and pull requests.
+
+**Key concept**
+
+Validation and cleaning have different jobs. The API accepts integer education code 5, and cleaning changes it to 4 before the encoder sees it. The string "5" fails validation.
+
+### My own notes

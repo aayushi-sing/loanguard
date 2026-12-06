@@ -51,3 +51,8 @@
 | Coefficient | A learned number that describes how a logistic model uses an input. | A positive standardized input coefficient increases the model's default log-odds as the input rises. |
 | Permutation importance | Measures how much a score falls when a feature's values are shuffled. | Shuffle validation repayment status and measure the change in average precision. |
 | Holdout | A set of rows reserved for checking how well a model generalizes. | Phase 2 reserves 4,500 rows for the final test. |
+| Strict validation | Checks the submitted type and range without silently converting it. | An AGE value of "25" returns HTTP 422, while integer 25 is accepted. |
+| Lifespan | FastAPI's setup and teardown period around serving requests. | LoanGuard loads the model and threshold once before serving requests. |
+| Input contract | The agreed names, types, and constraints for model inputs. | A request needs 23 integer fields, including PAY_0 and excluding ID. |
+| Inference | Using a fitted model to score new input. | The API scores one validated account from its JSON fields. |
+| Health endpoint | A route that reports whether a service can do its work. | GET /health shows whether the model pair loaded and which cutoff is active. |

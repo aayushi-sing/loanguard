@@ -6,34 +6,51 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 
 from api.schemas import CreditCardRecord, Prediction
-from src.models.predict import MODEL_PATH, load_model, predict_default
+from src.models.predict import MODEL_PATH, load_model_artifacts, predict_one
+
+DISCLAIMER = (
+    "Portfolio demo on credit card default data. Not for real lending decisions. "
+    "The threshold reflects an assumed 5:1 cost of a missed default versus a false alert "
+    "in this experiment, not a universal risk boundary."
+)
 
 
-def create_app(model_path: Path) -> FastAPI:
+def create_app(artifact_dir: Path) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        # Load once per server process and keep model state scoped to the app.
-        application.state.model = load_model(model_path) if model_path.is_file() else None
+        # Keep artifacts scoped to this app, loaded once before serving requests.
+        try:
+            artifacts = load_model_artifacts(artifact_dir)
+        except FileNotFoundError:
+            artifacts = None
+        if artifacts is not None and tuple(artifacts[0].feature_names_in_) != tuple(CreditCardRecord.model_fields):
+            raise ValueError("The fitted model inputs do not match the API request schema.")
+        application.state.artifacts = artifacts
         yield
 
     application = FastAPI(title="LoanGuard", lifespan=lifespan)
 
     @application.get("/health")
-    def health(request: Request) -> dict[str, bool]:
-        return {"model_loaded": request.app.state.model is not None}
+    def health(request: Request) -> dict[str, bool | float | None]:
+        artifacts = request.app.state.artifacts
+        return {
+            "model_loaded": artifacts is not None,
+            "threshold": artifacts[1] if artifacts is not None else None,
+        }
 
     @application.post("/predict", response_model=Prediction)
     def predict(record: CreditCardRecord, request: Request) -> Prediction:
-        model = request.app.state.model
-        if model is None:
-            raise HTTPException(status_code=503, detail="Model unavailable")
+        artifacts = request.app.state.artifacts
+        if artifacts is None:
+            raise HTTPException(status_code=503, detail="Model artifacts unavailable")
+        model, threshold = artifacts
         try:
-            label, probability = predict_default(model, record.model_dump())
+            result = predict_one(model, threshold, record.model_dump())
         except (ValueError, OverflowError) as error:
             raise HTTPException(status_code=422, detail="Invalid feature values") from error
-        return Prediction(predicted_default=label, default_probability=probability)
+        return Prediction(**result, disclaimer=DISCLAIMER)
 
     return application
 
 
-app = create_app(Path(os.environ.get("LOANGUARD_MODEL_PATH", str(MODEL_PATH))))
+app = create_app(Path(os.environ.get("LOANGUARD_ARTIFACT_DIR", str(MODEL_PATH.parent))))
