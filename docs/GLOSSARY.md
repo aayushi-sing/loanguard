@@ -42,4 +42,12 @@
 | Ordinal value | A value with an order that need not have evenly spaced meanings. | The pipeline keeps the observed repayment codes, including -2, -1, and 0, as numbers. |
 | Aggregate | A summary calculated from multiple rows. | SQLite uses `AVG` on the 0/1 target to find each group's default rate. |
 | CASE WHEN | SQL syntax for assigning a value based on a condition. | Ages 30 through 39 get the label `30-39`. |
-| Superseded report | An older report kept for reference whose results belong to an earlier workflow. | The scores in `reports/metrics.json` came from the baseline before Phase 1 cleaning. |
+| Superseded report | An older report kept for reference whose results belong to an earlier workflow. | The earlier 80/20 baseline report was archived when Phase 2 replaced it. |
+| One-hot encoding | Turns a category into separate yes-or-no columns. | Education code 4 activates the column for the other category. |
+| ColumnTransformer | Applies different transformations to named sets of columns. | The logistic pipeline scales age and one-hot encodes education. |
+| Class weight | Makes examples from one class count differently when fitting. | Balanced logistic regression gives default records more influence because they occur less often. |
+| Dummy classifier | A simple rule that gives a reference score. | The most-frequent dummy predicts no default for every client. |
+| Ablation | Removes a set of inputs and repeats an experiment to measure the difference. | Phase 2 removes all four demographics as a group. |
+| Coefficient | A learned number that describes how a logistic model uses an input. | A positive standardized input coefficient increases the model's default log-odds as the input rises. |
+| Permutation importance | Measures how much a score falls when a feature's values are shuffled. | Shuffle validation repayment status and measure the change in average precision. |
+| Holdout | A set of rows reserved for checking how well a model generalizes. | Phase 2 reserves 4,500 rows for the final test. |

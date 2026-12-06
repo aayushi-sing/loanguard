@@ -1,13 +1,13 @@
 # Decision log
 
-Each entry records the decision, why it was made, and the alternatives considered. **Planned** means the current baseline has yet to adopt that choice.
+Each entry records the decision, why it was made, and the alternatives considered.
 
 | Decision | Reason | Alternatives considered |
 | --- | --- | --- |
-| **Planned** — Stratify a 70/15/15 train, validation, and test split. | There is no usable row-level timeline. Stratification preserves the approximate default rate across sets. The separate validation set gives threshold selection its own data. | A chronological split would require reliable dates. An 80/20 split is simpler for a baseline. Cross-validation can help estimate variability. |
+| **Implemented** — Stratify a 70/15/15 train, validation, and test split. | There is no usable row-level timeline. Stratification preserves the approximate default rate across sets. The separate validation set gives threshold selection its own data. | A chronological split would require reliable dates. An 80/20 split is simpler for a baseline. Cross-validation can help estimate variability. |
 | **Implemented** — Fit learned preprocessing on training data only. | Fitting the scaler inside the pipeline keeps held-out averages and spreads out of training. Checking headers and selecting fixed columns can happen earlier because neither learns from the rows. | Scaling the whole table before splitting leaks information. Skipping scaling is possible, but feature scales vary widely. |
-| **Planned** — Pick the threshold on validation data by minimizing `5 × false negatives + false positives`. | For this exercise, assign one missed default five times the cost of one false alarm. This is an assumed cost ratio for exploring tradeoffs. | Keep 0.5, maximize F1, or pick a minimum recall. Those rules reflect different priorities. |
-| **Planned** — Use the final test set once after freezing the model and threshold. | Repeatedly changing settings based on test results would make the test part of development. The existing baseline holdout has already been evaluated. Any overlap with a revised test split should be disclosed. | Use cross-validation on development data, or collect a separate dataset for a genuinely fresh final test. |
+| **Implemented** — Pick the threshold on validation data by minimizing `5 × false negatives + false positives`. | For this exercise, assign one missed default five times the cost of one false alarm. This is an assumed cost ratio for exploring tradeoffs. | Keep 0.5, maximize F1, or pick a minimum recall. Those rules reflect different priorities. |
+| **Implemented** — Use the final test set once after freezing the model and threshold. | Repeatedly changing settings based on test results would make the test part of development. The existing baseline holdout has already been evaluated. Any overlap with a revised test split should be disclosed. | Use cross-validation on development data, or collect a separate dataset for a genuinely fresh final test. |
 | Use the original UCI workbook and check its exact headers. | Keeps the analysis tied to the source and catches layout changes early. | Use a repackaged CSV or an online dataset client. |
 | Keep credit limit and 18 account-history fields. Exclude the ID and four demographic fields. | ID identifies a row. Limiting the baseline to account features keeps the input focused. This choice does not establish fairness because other features may act as proxies. | Keep demographic fields for a separate audit, or compare feature sets in later experiments. |
 | Require finite numeric inputs and binary targets. | Rejecting invalid data makes problems visible before training or inference. | Impute missing values or add more validation once supported by the data and use case. |
@@ -33,3 +33,16 @@ Each entry records the decision, why it was made, and the alternatives considere
 | Mark the previous metrics report as superseded with a note. | The numbers remain available as historical context, and the filename still matches the training command and export references. | Rename the report to distinguish it by filename. |
 
 See [measured cleaning decisions](cleaning_decisions.md) for the raw code frequencies and affected rows.
+
+## Phase 2 modeling and evaluation
+
+| Decision | Reason | Alternatives considered |
+| --- | --- | --- |
+| Compare five candidate pipelines on validation average precision. Also report trapezoidal PR-AUC. | Average precision summarizes the precision-recall tradeoff for the minority class and avoids choosing a cutoff first. Report both because the two curve summaries use different calculations. With constant scores, the dummy's average precision equals prevalence, while trapezoidal interpolation to the curve endpoint makes its PR-AUC look higher. | Select by ROC AUC or by cost at a tuned cutoff. |
+| Compare boosting depths 2 and 3 and keep other boosting settings at their defaults. | A small search compares simpler and slightly more complex trees while keeping runtime manageable. | Tune learning rate and number of trees or use histogram boosting. |
+| Report all candidate and ablation classification metrics at 0.5. | A shared cutoff makes those tables comparable. The winning pipeline has a separately selected operational cutoff. | Tune an individual cutoff for every candidate and ablation arm. |
+| Select the highest cutoff when several have equal cost. | It produces the fewest alerts among tied choices. Check all distinct validation scores and one cutoff above the maximum so the search can also flag no clients. | Break ties by higher recall or search only a grid. |
+| Use the full-input winning pipeline for final testing and treat ablation as diagnostic. | Both ablation arms share the winner's model settings. The group removal isolates the effect of removing those fields together on this validation split. | Choose an ablation arm as an additional model-selection step or compare each demographic separately. |
+| Use validation average precision for boosting permutation importance, with five repeats and seed 42. | Repeating each shuffle shows variability. Scoring on validation measures what happens on rows outside the fit. | Use training importance or inspect tree split counts. |
+| Archive the old report, compress the final pipeline, and record the test run in a guard file. | History remains available and the saved artifact stays compact. A repeat invocation using the same report path exits before evaluation. | Delete the old report or rely on a manual reminder to avoid reruns. |
+| Keep the existing serving contract separate from Phase 2 evaluation. | The Phase 2 winner uses demographics and an independently chosen cutoff. Existing API tests exercise their earlier input contract using synthetic data. | Change request schemas and threshold loading in a later phase. |

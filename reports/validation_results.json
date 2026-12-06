@@ -1,0 +1,103 @@
+{
+  "positive_rate_random_pr_baseline": 0.22111111111111112,
+  "threshold": 0.5,
+  "selection_metric": "average_precision",
+  "selected_model": "gradient_boosting_depth_2",
+  "models": {
+    "dummy": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "roc_auc": 0.5,
+      "pr_auc": 0.6105555555555555,
+      "average_precision": 0.22111111111111112,
+      "confusion_matrix": [
+        [
+          3505,
+          0
+        ],
+        [
+          995,
+          0
+        ]
+      ],
+      "false_negatives": 995,
+      "false_positives": 0
+    },
+    "logistic_unweighted": {
+      "precision": 0.6925287356321839,
+      "recall": 0.2422110552763819,
+      "roc_auc": 0.714281536068359,
+      "pr_auc": 0.5025087084008455,
+      "average_precision": 0.5031982850535316,
+      "confusion_matrix": [
+        [
+          3398,
+          107
+        ],
+        [
+          754,
+          241
+        ]
+      ],
+      "false_negatives": 754,
+      "false_positives": 107
+    },
+    "logistic_balanced": {
+      "precision": 0.37132784958871917,
+      "recall": 0.6351758793969849,
+      "roc_auc": 0.7146069864300103,
+      "pr_auc": 0.4998505373144921,
+      "average_precision": 0.5005462773297148,
+      "confusion_matrix": [
+        [
+          2435,
+          1070
+        ],
+        [
+          363,
+          632
+        ]
+      ],
+      "false_negatives": 363,
+      "false_positives": 1070
+    },
+    "gradient_boosting_depth_2": {
+      "precision": 0.6660447761194029,
+      "recall": 0.3587939698492462,
+      "roc_auc": 0.7751062014781467,
+      "pr_auc": 0.549225671418731,
+      "average_precision": 0.5497006033104205,
+      "confusion_matrix": [
+        [
+          3326,
+          179
+        ],
+        [
+          638,
+          357
+        ]
+      ],
+      "false_negatives": 638,
+      "false_positives": 179
+    },
+    "gradient_boosting_depth_3": {
+      "precision": 0.6698113207547169,
+      "recall": 0.35678391959798994,
+      "roc_auc": 0.7781257213313356,
+      "pr_auc": 0.5438010869568135,
+      "average_precision": 0.5446511579764307,
+      "confusion_matrix": [
+        [
+          3330,
+          175
+        ],
+        [
+          640,
+          355
+        ]
+      ],
+      "false_negatives": 640,
+      "false_positives": 175
+    }
+  }
+}

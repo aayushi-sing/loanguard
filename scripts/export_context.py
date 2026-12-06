@@ -10,7 +10,9 @@ def project_files(root: Path) -> list[Path]:
         ".github/workflows/tests.yml",
         "README.md",
         "requirements.txt",
-        "reports/metrics.json",
+        "reports/validation_results.json",
+        "reports/test_results.json",
+        "artifacts/threshold.json",
     )
     patterns = (
         "docs/*.md",

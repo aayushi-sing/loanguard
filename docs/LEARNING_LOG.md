@@ -42,7 +42,7 @@ A fitted classifier, held-out metrics, and reusable scoring code.
 - `src/models/train.py` has `fit_model`, which fits a scaler and logistic regression as one pipeline. `train_and_evaluate` prepares the data, makes the stratified 80/20 split, and computes scores on held-out rows. `main` reads the processed CSV and saves the pipeline and report.
 - `src/models/evaluate.py` has `classification_metrics`, which calculates ROC AUC, average precision, and balanced accuracy. Balanced accuracy uses the 0.5 cutoff.
 - `src/models/predict.py` has `load_model`, which opens the saved pipeline, and `predict_default`, which orders one account's features, asks the pipeline for its default score, and applies the 0.5 cutoff.
-- `artifacts/model.joblib` contains the fitted pipeline. `reports/metrics.json` records the historical held-out baseline metrics and is marked superseded.
+- `artifacts/model.joblib` contains the fitted pipeline. The historical held-out baseline report was archived in Phase 2.
 
 **Key concept**
 
@@ -123,14 +123,19 @@ An aggregate groups many rows into a summary. For example, averaging the 0/1 lab
 
 ### My own notes
 
-## Planned phase — Validation and final test protocol
+## Phase 2 — Modeling, threshold selection, and evaluation
 
-**What will be built**
+**What was built**
 
-A 70/15/15 stratified split, threshold selection on validation rows, and a final check with a frozen model and threshold. Add explanations of the affected files and functions here when implemented.
+Five pipelines are compared on validation rows. The winner and its validation-selected threshold are frozen before a single final test pass.
+
+- `src/models/train.py` defines `SplitIndices` to name the partitions. `split_indices` makes two stratified splits and returns zero-based row positions. `build_pipeline` chooses the classifier and defines which fields are scaled or one-hot encoded. `train_and_evaluate` supports the existing synthetic API test using its earlier field set and validation rows only. `write_json` formats reports. `feature_importance_table` extracts the two logistic models' coefficients and shuffles inputs on validation to assess the better boosting model. `main` builds candidates, writes the validation and ablation reports, saves the winner and threshold, and records its single test run.
+- In `src/models/evaluate.py`, `classification_metrics` scores both the ranking and the binary predictions. `minimum_cost_threshold` sorts candidate cutoffs, counts the two types of error, and picks the cheapest cutoff.
+- `tests/test_model.py` checks that a fitted pipeline survives saving and loading and returns valid probabilities, that the split is repeatable and disjoint, that threshold selection finds the cheapest toy cutoff, and that the dummy predicts only the majority class.
+- `artifacts/split_indices.json` records row membership. `artifacts/model.joblib` and `artifacts/threshold.json` save the model and decision rule. The validation JSON, sensitivity CSV, ablation JSON, and importance CSV describe development results. The test JSON, confusion matrix image, and audit log record the final check.
 
 **Key concept**
 
-Compare validation thresholds by their mistake costs. A cutoff with 2 missed defaults and 8 false alarms costs 18 units. A cutoff with 3 missed defaults and 1 false alarm costs 16 units under the assumed 5-to-1 ratio.
+Thresholds trade one kind of mistake for another. If missed defaults cost five units and false alerts cost one, two missed defaults and eight false alerts cost 18 units. Three missed defaults and one false alert cost 16 units. The ratio is an assumption for this exercise.
 
 ### My own notes

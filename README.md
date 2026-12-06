@@ -30,9 +30,7 @@ and replace `.venv/Scripts/python.exe` with `.venv/bin/python`.
 Ingestion verifies the original workbook headers, including `PAY_0` followed
 by `PAY_2` through `PAY_6` and the target `default payment next month`.
 The baseline uses the credit limit and 18 account-history fields. It excludes
-the client ID, sex, education, marital status, and age. Training fits a scaled
-logistic regression on a stratified 80/20 split and writes held-out metrics
-to `reports/metrics.json`.
+the client ID, sex, education, marital status, and age. The Phase 2 training workflow and its reports are described in the [project context](docs/PROJECT_CONTEXT.md).
 
 ## API
 
