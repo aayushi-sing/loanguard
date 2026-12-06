@@ -1,0 +1,117 @@
+# Learning log
+
+## Phase 1 — Scaffold and environment
+
+**What was built**
+
+A Python package layout, a virtual environment, and a Git repository.
+
+- `README.md` gives an overview and run commands. `requirements.txt` tells pip which package versions to install.
+- `.gitignore` keeps local dependencies, generated data, and the context export out of Git.
+- `src/__init__.py`, `src/data/__init__.py`, `src/models/__init__.py`, `src/database/__init__.py`, and `api/__init__.py` mark importable packages. They contain no functions.
+- The `.gitkeep` files in `data/raw`, `data/processed`, `notebooks`, `sql`, `docs`, `artifacts`, and `reports` let Git track the folder layout even before those folders contain other files.
+
+**Key concept**
+
+A virtual environment keeps project dependencies together. For example, running `.venv/Scripts/python.exe -m pytest` uses this project's installed pytest.
+
+### My own notes
+
+## Phase 2 — Dataset and feature preparation
+
+**What was built**
+
+A repeatable download and a checked modeling table.
+
+- `src/data/ingestion.py` defines the download location and expected headers. `read_workbook` reads the second row as headers and checks their exact order. `download_workbook` fetches the ZIP, extracts the expected workbook into a temporary folder, and validates it before replacing the local copy. `main` accepts an output path and prints the row count and headers.
+- `src/data/preprocessing.py` defines the model's feature order. `feature_frame` selects the fields, converts them to numbers, and rejects missing or infinite values. `prepare_dataset` also checks the 0/1 label and returns features and labels separately. `main` reads the workbook and writes the processed CSV.
+- `data/raw/default of credit card clients.xls` is the original workbook. `data/processed/credit_cards.csv` is the derived table used for training.
+
+**Key concept**
+
+The feature is what you know before prediction and the label is the answer. For example, `PAY_0` is a past repayment status and the next-month default column is the answer to predict.
+
+### My own notes
+
+## Phase 3 — Baseline model and metrics
+
+**What was built**
+
+A fitted classifier, held-out metrics, and reusable scoring code.
+
+- `src/models/train.py` has `fit_model`, which fits a scaler and logistic regression as one pipeline. `train_and_evaluate` prepares the data, makes the stratified 80/20 split, and computes scores on held-out rows. `main` reads the processed CSV and saves the pipeline and report.
+- `src/models/evaluate.py` has `classification_metrics`, which calculates ROC AUC, average precision, and balanced accuracy. Balanced accuracy uses the 0.5 cutoff.
+- `src/models/predict.py` has `load_model`, which opens the saved pipeline, and `predict_default`, which orders one account's features, asks the pipeline for its default score, and applies the 0.5 cutoff.
+- `artifacts/model.joblib` contains the fitted pipeline. `reports/metrics.json` records the held-out baseline metrics.
+
+**Key concept**
+
+The scaler learns from examples. If it learned the average bill balance from the holdout too, the training process would gain information from held-out rows.
+
+### My own notes
+
+## Phase 4 — SQL and API integration
+
+**What was built**
+
+A local SQL summary and a web service for scoring one account.
+
+- `src/database/db.py` has `import_dataset`, which validates the data and replaces the SQLite `credit_cards` table with the modeling columns. `data/processed/credit_cards.sqlite` is a local example database.
+- `sql/default_rate.sql` counts rows, sums the 1/0 labels, and averages them to get the default rate.
+- `api/schemas.py` defines `CreditCardRecord`, which checks that requests contain the expected integer fields, and `Prediction`, which describes the binary prediction and score.
+- `api/main.py` has `create_app`, which builds a FastAPI app for a chosen model path. Its `lifespan` loads the model when the app starts. `health` reports whether the model is loaded. `predict` validates and scores the request through the schema and model, returning HTTP 503 if the model is missing and HTTP 422 for invalid inputs. The module-level `app` is the instance that Uvicorn serves.
+
+**Key concept**
+
+An API contract defines what callers must send and what comes back. A valid record goes to `POST /predict`; omitting `LIMIT_BAL` gives a validation error.
+
+### My own notes
+
+## Phase 5 — Tests and CI
+
+**What was built**
+
+Local tests and a workflow that runs them for pushes and pull requests.
+
+- `tests/conftest.py` defines `sample_data`, a shared fixture that creates a small synthetic table with both labels.
+- In `tests/test_preprocessing.py`, `test_features_are_ordered_and_labels_are_separate` checks column order and labels, `test_nonfinite_features_are_rejected` checks rejection of invalid numbers, and `test_invalid_workbook_headers_are_rejected` simulates an unexpected header.
+- In `tests/test_model.py`, `test_model_round_trip` trains, saves, and reloads a model, then compares predictions and checks the reported metrics.
+- In `tests/test_api.py`, `test_prediction_and_validation` checks a good prediction and malformed requests, and `test_missing_model_returns_503` checks what happens when the artifact is absent.
+- `.github/workflows/tests.yml` installs packages with Python 3.11 and runs pytest.
+
+**Key concept**
+
+A fixture gives tests a repeatable starting point. The 20 synthetic rows allow the model and API tests to run without the UCI download.
+
+### My own notes
+
+## Phase 6 — Documentation and export
+
+**What was built**
+
+Beginner notes that can be read in the repository or shared in a single text file.
+
+- `docs/PROJECT_CONTEXT.md` describes the goal, dataset, files, commands, and phase status.
+- `docs/DECISIONS.md` pairs decisions with reasons and alternatives.
+- `docs/LEARNING_LOG.md` explains what changed across phases.
+- `docs/GLOSSARY.md` gives plain-English definitions with project examples.
+- `docs/INTERVIEW_NOTES.md` leaves room for personal interview answers.
+- `scripts/export_context.py` has `project_files`, which finds the selected project text files, `render_tree`, which formats their paths as a tree, `build_export`, which combines the tree and file contents, and `main`, which writes `context_export.txt` at the project root.
+
+**Key concept**
+
+A context bundle gives an assistant both the code and its intent. For example, it can read the fixed cutoff in the current code alongside the planned validation-based rule.
+
+### My own notes
+
+## Planned phase — Validation and final test protocol
+
+**What will be built**
+
+A 70/15/15 stratified split, threshold selection on validation rows, and a final check with a frozen model and threshold. Add explanations of the affected files and functions here when implemented.
+
+**Key concept**
+
+Compare validation thresholds by their mistake costs. A cutoff with 2 missed defaults and 8 false alarms costs 18 units. A cutoff with 3 missed defaults and 1 false alarm costs 16 units under the assumed 5-to-1 ratio.
+
+### My own notes

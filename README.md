@@ -54,3 +54,12 @@ to Git. The downloaded workbook and processed CSV are ignored.
 `sql/default_rate.sql` against the resulting database to summarize the labels.
 
 CI runs the tests on Python 3.11 using synthetic test data.
+
+## Learning documentation
+
+Start with [Project context](docs/PROJECT_CONTEXT.md) for the file map, decisions,
+learning log, glossary, and interview practice. Before the final commit of each
+phase, follow the documentation routine in that guide.
+
+To create an AI chat bundle, run `.venv/Scripts/python.exe scripts/export_context.py`.
+The generated `context_export.txt` is ignored by Git.
