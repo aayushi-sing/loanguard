@@ -20,3 +20,15 @@ Each entry records the decision, why it was made, and the alternatives considere
 | Pin dependencies and test with synthetic rows in GitHub Actions. | Pinned versions make the direct dependencies repeatable, and small fake data lets tests run without downloading UCI. | Use loose dependencies or download real data for every test run. |
 | Ignore local data and exports while keeping the model eligible for Git. | The workbook and export can be recreated, and the model can be committed when packaging the service. | Use an artifact registry or a separate deployment download. |
 | Keep the documentation beside the code and export a curated text bundle. | The documentation travels with the relevant Git revision. The bundle gives a future assistant the code and explanations without bundling datasets, binaries, or local settings. | Maintain a separate wiki or copy files into each chat manually. |
+
+## Phase 1 — data profiling, SQL, and cleaning
+
+| Decision | Reason | Alternatives considered |
+| --- | --- | --- |
+| Keep the demographics in the processed table while preserving the baseline feature selector. | Phase 2 can compare inputs with and without demographics using the same records. | Drop demographics at ingestion or enable them in the baseline immediately. |
+| Map education 0, 5, and 6 to 4 and marriage 0 to 3. | The source documents the destination codes as other. Keeping these rows avoids guessing a more specific category. | Keep separate unknown codes or discard their rows. |
+| Preserve numeric repayment codes and original headers. | The public documentation does not explain every observed status code. Source names keep reports traceable and match the existing baseline interface. | Relabel with a documented name mapping or recode status values after finding reliable definitions. |
+| Keep repeated non-ID records and publish raw and processed profiles. | Matching feature values can belong to different clients. Comparing both stages shows where the duplicate count changes. | Deduplicate on observed values or profile only the processed data. |
+| Use six aggregate SQLite queries with fixed age bands. | Each query answers one profiling question. The bands are descriptive and easy to reproduce. | Use equal-frequency age buckets or run the aggregations in pandas. |
+
+See [measured cleaning decisions](cleaning_decisions.md) for the raw code frequencies and affected rows.

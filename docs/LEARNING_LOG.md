@@ -104,6 +104,25 @@ A context bundle gives an assistant both the code and its intent. For example, i
 
 ### My own notes
 
+## Phase 1 follow-up — Data profiling, SQL, and cleaning
+
+**What was built**
+
+The processed table retains demographics. The data profile documents what was in the workbook, and the SQL report summarizes groups without exporting any individual rows.
+
+- `src/data/preprocessing.py` adds `clean_education` and `clean_marriage` to replace undocumented codes with other without modifying the original series. `clean_dataset` assembles the validated data with demographics, original headers, and no ID. `profile_dataset` counts rows, missing values, repeated rows, and each label and records the column names and types. `main` writes the cleaned CSV and prints and saves both profiles.
+- `src/database/db.py` updates `import_dataset` to load the cleaned table. `run_profiles` reads the named SQL queries and stacks their aggregate results. `main` runs the import, executes the queries, and saves the report.
+- `sql/profiling.sql` defines six queries. Five summarize default rates overall and by education, marriage, age band, or most recent repayment status. The sixth compares average bill and payment amounts by default outcome.
+- `reports/data_profile.json` records the measured raw and processed schema and counts. `reports/sql_profile.csv` stores the aggregate query results.
+- `docs/cleaning_decisions.md` lists the observed codes, affected rows, and reasons for each rule.
+- In `tests/test_preprocessing.py`, `test_education_recodes_only_undocumented_values` and `test_marriage_recodes_only_undocumented_zero` check the mappings and verify the inputs were left intact. `test_cleaning_preserves_all_repayment_codes` checks that the status columns survive unchanged. `test_cleaning_keeps_demographics_and_original_names_and_drops_only_id` checks the output columns and applied recodes. `test_cleaning_keeps_distinct_clients_with_identical_fields` checks that equal non-ID rows survive. `test_profile_measures_schema_missing_values_duplicates_and_balance` checks all profile fields using a small table with a repeated row and a missing value.
+
+**Key concept**
+
+An aggregate groups many rows into a summary. For example, averaging the 0/1 label gives 0.2212, meaning 22.12% of the clients in this workbook defaulted.
+
+### My own notes
+
 ## Planned phase — Validation and final test protocol
 
 **What will be built**

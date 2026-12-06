@@ -35,3 +35,10 @@
 | Fairness audit | A check for differences in behavior or outcomes across relevant groups. | A future audit could compare missed-default rates by age group where sample sizes support it. |
 | Domain shift | A difference between training data and the data a model encounters later. | A historical credit card model might behave differently on modern auto loan applicants. |
 | Continuous integration (CI) | Automated checks that run when code changes. | GitHub Actions runs pytest on pushes and pull requests. |
+| Schema | The names and types of fields in a table. | The raw profile lists 25 columns, including integer `ID`. |
+| Data type (dtype) | The storage type pandas assigns to a column. | The workbook's `AGE` column reads as `int64`. |
+| Duplicate row | A row with the same values in every compared column as an earlier row. | Excluding ID reveals 35 repeated rows in this dataset. |
+| Recoding | Replacing selected category values using a fixed rule. | Education 0, 5, and 6 become the other category, 4. |
+| Ordinal value | A value with an order that need not have evenly spaced meanings. | The pipeline keeps the observed repayment codes, including -2, -1, and 0, as numbers. |
+| Aggregate | A summary calculated from multiple rows. | SQLite uses `AVG` on the 0/1 target to find each group's default rate. |
+| CASE WHEN | SQL syntax for assigning a value based on a condition. | Ages 30 through 39 get the label `30-39`. |

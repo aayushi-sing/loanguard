@@ -49,6 +49,11 @@ to Git. The downloaded workbook and processed CSV are ignored.
 
 ## SQL
 
+Run `.venv/Scripts/python.exe -m src.database.db` after preprocessing to load
+the cleaned table and save six aggregate profiles to `reports/sql_profile.csv`.
+Preprocessing also saves raw and cleaned summaries to `reports/data_profile.json`.
+The processed table retains demographics for a later comparison.
+
 `src.database.db.import_dataset` loads a pandas DataFrame into a SQLite
 `credit_cards` table. Pass the processed CSV as a DataFrame, then run
 `sql/default_rate.sql` against the resulting database to summarize the labels.

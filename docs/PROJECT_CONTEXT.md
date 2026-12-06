@@ -21,14 +21,15 @@ Python 3.11 runs the project. pandas handles tables, NumPy checks numeric values
 | src/__init__.py | Marks the main source package. |
 | src/data/__init__.py | Marks the data package. |
 | src/data/ingestion.py | Downloads the UCI workbook and verifies its exact headers. |
-| src/data/preprocessing.py | Validates numeric features and separates the default label. |
+| src/data/preprocessing.py | Cleans and profiles the workbook while preserving demographics for comparison. |
 | src/models/__init__.py | Marks the model package. |
 | src/models/train.py | Fits the baseline, evaluates it, and saves the model and metrics. |
 | src/models/evaluate.py | Calculates the baseline's three evaluation metrics. |
 | src/models/predict.py | Loads the trained pipeline and scores an account. |
 | src/database/__init__.py | Marks the database package. |
-| src/database/db.py | Imports validated modeling data into SQLite. |
+| src/database/db.py | Imports cleaned records into SQLite and runs the profiling queries. |
 | sql/.gitkeep | Preserves the SQL folder in Git. |
+| sql/profiling.sql | Runs six aggregate profiles over the cleaned table. |
 | sql/default_rate.sql | Counts accounts and defaults and calculates the overall default rate. |
 | api/__init__.py | Marks the API package. |
 | api/main.py | Creates the FastAPI service and exposes health and prediction routes. |
@@ -45,10 +46,13 @@ Python 3.11 runs the project. pandas handles tables, NumPy checks numeric values
 | artifacts/.gitkeep | Preserves the model artifact folder in Git. |
 | artifacts/model.joblib | Local trained pipeline created by training. |
 | reports/.gitkeep | Preserves the reports folder in Git. |
+| reports/data_profile.json | Records the measured raw and cleaned schemas and counts. |
+| reports/sql_profile.csv | Stores six sets of SQL aggregate results. |
 | reports/metrics.json | Recorded held-out baseline scores. |
 | notebooks/.gitkeep | Reserves a folder for exploratory notebooks. |
 | docs/.gitkeep | Preserves the documentation folder in Git. |
 | docs/PROJECT_CONTEXT.md | Explains the project and tracks completed work. |
+| docs/cleaning_decisions.md | Records raw codes, affected rows, and cleaning reasons. |
 | docs/DECISIONS.md | Records design choices, reasons, and alternatives. |
 | docs/LEARNING_LOG.md | Explains each phase and leaves room for personal notes. |
 | docs/GLOSSARY.md | Defines project vocabulary with examples. |
@@ -65,6 +69,7 @@ py -3.11 -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
 .venv/Scripts/python.exe -m src.data.ingestion
 .venv/Scripts/python.exe -m src.data.preprocessing
+.venv/Scripts/python.exe -m src.database.db
 .venv/Scripts/python.exe -m src.models.train
 .venv/Scripts/python.exe -m pytest
 .venv/Scripts/python.exe -m uvicorn api.main:app
@@ -76,11 +81,12 @@ If you already have `.venv`, start at ingestion or reuse the existing data and m
 
 - [x] Project scaffold and Python 3.11 dependency setup.
 - [x] Verified UCI ingestion and preprocessing.
+- [x] Phase 1 data profiling, demographic cleaning, and six aggregate SQL profiles. The data contains 6,636 defaults (22.12%) and no missing cells. The processed CSV keeps all demographics and excludes only ID.
 - [x] Baseline training and evaluation with a stratified 80/20 split and a fixed 0.5 threshold. Held-out ROC AUC was 0.706, average precision was 0.492, and balanced accuracy was 0.606.
 - [x] SQLite import, default-rate query, and local FastAPI service.
 - [x] Six automated tests and a GitHub Actions workflow. Tests passed locally.
 - [x] Learning documentation and context exporter.
-- [ ] Planned evaluation phase with a 70/15/15 split, validation-only threshold selection, and a final test pass. The existing baseline already used its own holdout.
+- [ ] Planned evaluation phase with a with/without-demographics comparison, a 70/15/15 split, validation-only threshold selection, and a final test pass. The existing baseline already used its own holdout.
 - [ ] Hosted deployment and fairness evaluation.
 
 ## End-of-phase documentation routine
