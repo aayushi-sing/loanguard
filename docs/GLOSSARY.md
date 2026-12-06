@@ -42,3 +42,4 @@
 | Ordinal value | A value with an order that need not have evenly spaced meanings. | The pipeline keeps the observed repayment codes, including -2, -1, and 0, as numbers. |
 | Aggregate | A summary calculated from multiple rows. | SQLite uses `AVG` on the 0/1 target to find each group's default rate. |
 | CASE WHEN | SQL syntax for assigning a value based on a condition. | Ages 30 through 39 get the label `30-39`. |
+| Superseded report | An older report kept for reference whose results belong to an earlier workflow. | The scores in `reports/metrics.json` came from the baseline before Phase 1 cleaning. |

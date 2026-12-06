@@ -30,5 +30,6 @@ Each entry records the decision, why it was made, and the alternatives considere
 | Preserve numeric repayment codes and original headers. | The public documentation does not explain every observed status code. Source names keep reports traceable and match the existing baseline interface. | Relabel with a documented name mapping or recode status values after finding reliable definitions. |
 | Keep repeated non-ID records and publish raw and processed profiles. | Matching feature values can belong to different clients. Comparing both stages shows where the duplicate count changes. | Deduplicate on observed values or profile only the processed data. |
 | Use six aggregate SQLite queries with fixed age bands. | Each query answers one profiling question. The bands are descriptive and easy to reproduce. | Use equal-frequency age buckets or run the aggregations in pandas. |
+| Mark the previous metrics report as superseded with a note. | The numbers remain available as historical context, and the filename still matches the training command and export references. | Rename the report to distinguish it by filename. |
 
 See [measured cleaning decisions](cleaning_decisions.md) for the raw code frequencies and affected rows.

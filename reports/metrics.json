@@ -1,5 +1,6 @@
 {
   "roc_auc": 0.70635677288649,
   "average_precision": 0.49186539748711866,
-  "balanced_accuracy": 0.6056442508076427
+  "balanced_accuracy": 0.6056442508076427,
+  "note": "Superseded historical baseline. These scores were recorded before Phase 1 data cleaning and are retained for reference. Phase 1 did not train or evaluate a model."
 }

@@ -48,7 +48,7 @@ Python 3.11 runs the project. pandas handles tables, NumPy checks numeric values
 | reports/.gitkeep | Preserves the reports folder in Git. |
 | reports/data_profile.json | Records the measured raw and cleaned schemas and counts. |
 | reports/sql_profile.csv | Stores six sets of SQL aggregate results. |
-| reports/metrics.json | Recorded held-out baseline scores. |
+| reports/metrics.json | Superseded pre-Phase 1 baseline scores kept for reference. |
 | notebooks/.gitkeep | Reserves a folder for exploratory notebooks. |
 | docs/.gitkeep | Preserves the documentation folder in Git. |
 | docs/PROJECT_CONTEXT.md | Explains the project and tracks completed work. |
@@ -82,7 +82,7 @@ If you already have `.venv`, start at ingestion or reuse the existing data and m
 - [x] Project scaffold and Python 3.11 dependency setup.
 - [x] Verified UCI ingestion and preprocessing.
 - [x] Phase 1 data profiling, demographic cleaning, and six aggregate SQL profiles. The data contains 6,636 defaults (22.12%) and no missing cells. The processed CSV keeps all demographics and excludes only ID.
-- [x] Baseline training and evaluation with a stratified 80/20 split and a fixed 0.5 threshold. Held-out ROC AUC was 0.706, average precision was 0.492, and balanced accuracy was 0.606.
+- [x] Baseline training and evaluation with a stratified 80/20 split and a fixed 0.5 threshold. The pre-Phase 1 report is marked superseded. Phase 1 produced data and SQL profiles only.
 - [x] SQLite import, default-rate query, and local FastAPI service.
 - [x] Six automated tests and a GitHub Actions workflow. Tests passed locally.
 - [x] Learning documentation and context exporter.

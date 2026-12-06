@@ -42,7 +42,7 @@ A fitted classifier, held-out metrics, and reusable scoring code.
 - `src/models/train.py` has `fit_model`, which fits a scaler and logistic regression as one pipeline. `train_and_evaluate` prepares the data, makes the stratified 80/20 split, and computes scores on held-out rows. `main` reads the processed CSV and saves the pipeline and report.
 - `src/models/evaluate.py` has `classification_metrics`, which calculates ROC AUC, average precision, and balanced accuracy. Balanced accuracy uses the 0.5 cutoff.
 - `src/models/predict.py` has `load_model`, which opens the saved pipeline, and `predict_default`, which orders one account's features, asks the pipeline for its default score, and applies the 0.5 cutoff.
-- `artifacts/model.joblib` contains the fitted pipeline. `reports/metrics.json` records the held-out baseline metrics.
+- `artifacts/model.joblib` contains the fitted pipeline. `reports/metrics.json` records the historical held-out baseline metrics and is marked superseded.
 
 **Key concept**
 
@@ -113,7 +113,7 @@ The processed table retains demographics. The data profile documents what was in
 - `src/data/preprocessing.py` adds `clean_education` and `clean_marriage` to replace undocumented codes with other without modifying the original series. `clean_dataset` assembles the validated data with demographics, original headers, and no ID. `profile_dataset` counts rows, missing values, repeated rows, and each label and records the column names and types. `main` writes the cleaned CSV and prints and saves both profiles.
 - `src/database/db.py` updates `import_dataset` to load the cleaned table. `run_profiles` reads the named SQL queries and stacks their aggregate results. `main` runs the import, executes the queries, and saves the report.
 - `sql/profiling.sql` defines six queries. Five summarize default rates overall and by education, marriage, age band, or most recent repayment status. The sixth compares average bill and payment amounts by default outcome.
-- `reports/data_profile.json` records the measured raw and processed schema and counts. `reports/sql_profile.csv` stores the aggregate query results.
+- `reports/data_profile.json` records the measured raw and processed schema and counts. `reports/sql_profile.csv` stores the aggregate query results. The previous metrics report received a superseded note. This phase produced no new model scores.
 - `docs/cleaning_decisions.md` lists the observed codes, affected rows, and reasons for each rule.
 - In `tests/test_preprocessing.py`, `test_education_recodes_only_undocumented_values` and `test_marriage_recodes_only_undocumented_zero` check the mappings and verify the inputs were left intact. `test_cleaning_preserves_all_repayment_codes` checks that the status columns survive unchanged. `test_cleaning_keeps_demographics_and_original_names_and_drops_only_id` checks the output columns and applied recodes. `test_cleaning_keeps_distinct_clients_with_identical_fields` checks that equal non-ID rows survive. `test_profile_measures_schema_missing_values_duplicates_and_balance` checks all profile fields using a small table with a repeated row and a missing value.
 
