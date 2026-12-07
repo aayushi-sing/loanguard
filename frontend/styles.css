@@ -1,0 +1,89 @@
+/* Keep the interface legible in both system color schemes. */
+:root {
+  color-scheme: light dark;
+  font: 100%/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  --page: #f3f6f8;
+  --surface: #fff;
+  --text: #182631;
+  --muted: #48606d;
+  --line: #c4d0d7;
+  --accent: #075e52;
+  --accent-text: #fff;
+  --tint: #e3f4ef;
+  --error: #8a2632;
+  --error-bg: #fff0f1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #10191f;
+    --surface: #18252d;
+    --text: #f0f5f7;
+    --muted: #b3c6d0;
+    --line: #526873;
+    --accent: #84dfc6;
+    --accent-text: #10231d;
+    --tint: #1c3731;
+    --error: #ffb5be;
+    --error-bg: #3b222a;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--text); }
+p { margin: 0 0 .8rem; }
+h1, h2 { margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.55rem); letter-spacing: -.045em; }
+h2 { font-size: 1.2rem; }
+h2 span, .help, small, .subtitle { color: var(--muted); }
+a { color: var(--accent); text-underline-offset: .2em; }
+button, input, select { font: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.shell { width: min(70rem, calc(100% - 2rem)); margin-inline: auto; }
+.top { background: var(--surface); border-bottom: 1px solid var(--line); padding: 2rem 0 1.2rem; }
+.topline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .6rem 1.2rem; }
+.subtitle { font-size: 1.1rem; margin: .3rem 0; }
+nav { display: flex; gap: 1rem; }
+.notice { margin: 1rem 0 0; padding: .65rem .85rem; border-inline-start: .25rem solid var(--accent); background: var(--tint); }
+main { padding-block: 1.4rem 2.5rem; }
+.presets { margin-bottom: 1.1rem; }
+.preset-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.presets p { color: var(--muted); margin: .45rem 0 0; }
+.cards, .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; padding: clamp(1rem, 2.5vw, 1.5rem); }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin-top: 1rem; }
+.help { font-size: .9rem; }
+.card h2 + p { margin-top: .55rem; }
+label { display: block; font-weight: 600; font-size: .92rem; }
+label small { display: block; font-weight: 400; }
+input, select, button { border: 1px solid var(--line); border-radius: .45rem; min-height: 2.75rem; background: var(--surface); color: var(--text); }
+input, select { display: block; margin-top: .2rem; width: 100%; padding: .42rem .55rem; }
+button { cursor: pointer; padding: .55rem .9rem; font-weight: 650; }
+button:hover { border-color: var(--accent); }
+button:disabled { cursor: wait; opacity: .72; }
+.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.submit-row { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; margin-top: 1rem; }
+.submit-row p { margin: 0; }
+.result, .about, .error { margin-top: 1rem; }
+.error { background: var(--error-bg); color: var(--error); border: 1px solid currentColor; padding: .85rem; border-radius: .6rem; }
+.error p, .error ul { margin: 0; }
+.score { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem; }
+#probability { font-size: 2rem; font-weight: 750; }
+.track { position: relative; height: .7rem; margin: .7rem 0; background: var(--line); border-radius: 1rem; }
+#fill { height: 100%; border-radius: inherit; background: var(--accent); }
+#marker { position: absolute; top: -.25rem; height: 1.2rem; width: .2rem; background: var(--text); transform: translateX(-50%); }
+table { width: 100%; border-collapse: collapse; margin: .5rem 0 1rem; align-self: start; }
+caption { font-weight: 700; text-align: left; margin-bottom: .35rem; }
+th, td { padding: .42rem .4rem; border-bottom: 1px solid var(--line); text-align: left; }
+td:last-child { font-variant-numeric: tabular-nums; }
+.card > :last-child { margin-bottom: 0; }
+
+@media (max-width: 46rem) {
+  .cards, .stats { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 25rem) {
+  .preset-actions button { width: 100%; }
+  .fields { gap: .7rem; }
+}

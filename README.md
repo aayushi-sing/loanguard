@@ -87,9 +87,17 @@ The response contains `risk_probability`, `decision`, `threshold`, and
 `disclaimer`. The interactive API schema is available at
 `http://127.0.0.1:8000/docs`. [Example requests](examples/README.md)
 
+### Frontend
+
+Open the root URL in your browser to load a synthetic preset or enter the 23
+fields yourself. The page calls the same prediction API and shows the estimated
+probability, the comparison with the saved cutoff, and the evaluation summary.
+
+Screenshot placeholder: `assets/screenshot.png`
+
 ## 7. Live demo
 
-[Live demo](https://loanguard-por1.onrender.com) · [Interactive API docs](https://loanguard-por1.onrender.com/docs) · [Health check](https://loanguard-por1.onrender.com/health)
+[Live demo](https://loanguard-por1.onrender.com/) · [Interactive API docs](https://loanguard-por1.onrender.com/docs) · [Health check](https://loanguard-por1.onrender.com/health)
 
 The live API returned a risk probability of **0.619** (`flag`) for [flag.json](examples/flag.json)
 and **0.053** (`no_flag`) for [no_flag.json](examples/no_flag.json).

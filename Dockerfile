@@ -10,6 +10,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt \
 
 COPY api/ ./api/
 COPY src/ ./src/
+COPY frontend/ ./frontend/
 COPY artifacts/model.joblib artifacts/threshold.json ./artifacts/
 
 USER appuser

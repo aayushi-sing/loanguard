@@ -1,0 +1,14 @@
+{
+  "test": {
+    "threshold": 0.17356092717513744,
+    "precision": 0.3971830985915493,
+    "recall": 0.7078313253012049,
+    "average_precision": 0.5607356395612555,
+    "false_negatives": 291,
+    "false_positives": 1070
+  },
+  "validation": {
+    "selected_average_precision": 0.5497006033104205,
+    "dummy_average_precision": 0.22111111111111112
+  }
+}

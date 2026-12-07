@@ -62,3 +62,7 @@
 | Non-root user | A user account without administrator privileges. | Uvicorn runs as appuser in the image. |
 | Blueprint | A file that declares how a hosting service should be configured. | render.yaml specifies a free Docker web service and /health. |
 | Cold start | The wait while an idle service starts again. | A free Render instance may take about a minute to wake up. |
+| Static asset | A file served to the browser as it exists on disk. | FastAPI serves styles.css under /static. |
+| Same origin | The same scheme, hostname, and port serving the page and its requests. | The page fetches /predict and /static/stats.json from the LoanGuard host. |
+| Request timeout | A limit on how long the client waits for a response. | The LoanGuard frontend gives prediction requests 90 seconds. |
+| Calibration | How closely predicted probabilities match observed outcome frequencies. | LoanGuard did not check whether clients scored near 20% defaulted about one time in five. |

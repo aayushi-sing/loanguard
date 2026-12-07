@@ -38,7 +38,13 @@ Python 3.11 runs the project. pandas handles tables, NumPy checks numeric values
 | sql/profiling.sql | Runs six aggregate profiles over the cleaned table. |
 | sql/default_rate.sql | Counts accounts and defaults and calculates the overall default rate. |
 | api/__init__.py | Marks the API package. |
-| api/main.py | Creates the FastAPI service and exposes health and prediction routes. |
+| api/main.py | Serves the frontend, API, and health route. |
+| frontend/index.html | Defines the browser form, result, and model summary. |
+| frontend/styles.css | Styles the responsive form in light and dark mode. |
+| frontend/app.js | Loads presets, sends predictions, and renders results and metrics. |
+| frontend/stats.json | Generated public metrics from the saved evaluation reports. |
+| scripts/build_frontend_stats.py | Copies the metrics needed by the browser from the reports. |
+| tests/test_frontend.py | Checks page routes, report parity, and preset parity. |
 | api/schemas.py | Defines accepted requests and prediction responses. |
 | tests/conftest.py | Shares a small synthetic dataset across tests. |
 | tests/test_preprocessing.py | Checks feature order, invalid values, and workbook headers. |
@@ -88,7 +94,7 @@ py -3.11 -m venv .venv
 .venv/Scripts/python.exe -m pytest
 ```
 
-If you already have `.venv`, reuse the existing processed data and read the committed Phase 2 reports. The training command guards the recorded test run against reruns in the same report directory. The API uses the committed Phase 2 pipeline and saved threshold. From the repository root, run `.venv/Scripts/python.exe -m uvicorn api.main:app` and open `http://127.0.0.1:8000/docs`. With the default artifact location, the API and tests work without a data download. Set `LOANGUARD_ARTIFACT_DIR` to use a different directory containing both files. To refresh and share the learning material, run `.venv/Scripts/python.exe scripts/export_context.py` and upload the generated `context_export.txt`. You can ask the assistant to explain one phase at a time, quiz you, and point to relevant files.
+If you already have `.venv`, reuse the existing processed data and read the committed Phase 2 reports. The training command guards the recorded test run against reruns in the same report directory. The API uses the committed Phase 2 pipeline and saved threshold. From the repository root, run `.venv/Scripts/python.exe -m uvicorn api.main:app` and open `http://127.0.0.1:8000/` for the form or `http://127.0.0.1:8000/docs` for the API docs. With the default artifact location, the API and tests work without a data download. Set `LOANGUARD_ARTIFACT_DIR` to use a different directory containing both files. To refresh and share the learning material, run `.venv/Scripts/python.exe scripts/export_context.py` and upload the generated `context_export.txt`. You can ask the assistant to explain one phase at a time, quiz you, and point to relevant files.
 
 ## Current status
 
@@ -101,7 +107,8 @@ If you already have `.venv`, reuse the existing processed data and read the comm
 - [x] Learning documentation and context exporter.
 - [x] Phase 2 modeling and evaluation with stratified 70/15/15, validation-only model and threshold selection, demographic ablation, and a single final test pass. The test set has 2,976 rows in common with the historical holdout, so it is not an independent external dataset. Phase 2 reserved its test rows from its own fitting and selection.
 - [x] Phase 4 deployment preparation, Render Blueprint, verified example requests, and portfolio README. The Docker image ran as a non-root user with no data folders, and both default and configured ports passed local checks.
-- [ ] Hosted deployment and fairness evaluation.
+- [x] Phase 5 same-origin frontend, generated report summary, and Docker packaging.
+- [ ] Fairness evaluation.
 
 ## End-of-phase documentation routine
 

@@ -65,3 +65,12 @@ See [measured cleaning decisions](cleaning_decisions.md) for the raw code freque
 | Use a named system user and a shell command that replaces itself with Uvicorn. | The API needs no root privileges. The shell expands PORT and Uvicorn receives shutdown signals directly. | Use a numeric UID or a separate launch script. |
 | Use a checked-in Render Blueprint with a placeholder URL. | The Docker runtime, free plan, and health route are recorded together without provisioning a hosted service. | Document manual dashboard settings. |
 | Use two synthetic requests to show the two outcomes of the frozen cutoff. | Readers can reproduce API behavior without sharing any client record. | Copy example rows from the workbook or supply just one request. |
+
+## Phase 5 frontend
+
+| Decision | Reason | Alternatives considered |
+| --- | --- | --- |
+| Render empty fields initially and provide two synthetic presets. | The page makes it clear when the user has entered data and when the form is showing one of the examples. | Load the high-risk example on startup. |
+| Add the unusual raw options only when the high-risk preset needs them. | The preset sends the exact checked-in values while the ordinary dropdown choices stay readable. | Substitute cleaned codes in the preset or show undocumented codes by default. |
+| Publish a generated JSON subset of evaluation reports. | The browser can show saved metrics without including the reports directory in the image. The test catches stale values. | Hard-code metrics in the page or copy all reports into the image. |
+| Use a textual threshold and a visual marker on the probability bar. | The cutoff stays understandable without relying on a color or visual comparison. | Show only a score or only a decision badge. |

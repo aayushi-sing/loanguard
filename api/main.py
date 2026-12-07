@@ -4,9 +4,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from api.schemas import CreditCardRecord, Prediction
 from src.models.predict import MODEL_PATH, load_model_artifacts, predict_one
+
+FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 
 DISCLAIMER = (
     "Portfolio demo on credit card default data. Not for real lending decisions. "
@@ -29,6 +33,12 @@ def create_app(artifact_dir: Path) -> FastAPI:
         yield
 
     application = FastAPI(title="LoanGuard", lifespan=lifespan)
+
+    application.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+
+    @application.get("/", include_in_schema=False)
+    def frontend() -> FileResponse:
+        return FileResponse(FRONTEND_DIR / "index.html", media_type="text/html")
 
     @application.get("/health")
     def health(request: Request) -> dict[str, bool | float | None]:

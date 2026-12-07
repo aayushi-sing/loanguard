@@ -6,6 +6,8 @@
 !api/**
 !src/
 !src/**
+!frontend/
+!frontend/**
 !artifacts/
 !artifacts/model.joblib
 !artifacts/threshold.json

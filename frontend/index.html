@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoanGuard | Repayment risk demo</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell">
+      <div class="topline">
+        <div>
+          <h1>LoanGuard</h1>
+          <p class="subtitle">Repayment risk demo</p>
+        </div>
+        <nav aria-label="Service links"><a href="/docs">API docs</a><a href="/health">Health</a></nav>
+      </div>
+      <p class="notice">Portfolio demo on credit card default data (Taiwan, 2005). Not auto loans. Not for real lending decisions.</p>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="presets" aria-label="Synthetic examples">
+      <div class="preset-actions">
+        <button type="button" data-preset="high">Example: high-risk profile</button>
+        <button type="button" data-preset="low">Example: low-risk profile</button>
+      </div>
+      <p id="preset-status" role="status">Both examples are synthetic.</p>
+    </section>
+
+    <form id="risk-form">
+      <div class="cards">
+        <section class="card" aria-labelledby="profile-heading">
+          <h2 id="profile-heading">Profile</h2>
+          <div class="fields">
+          <label for="LIMIT_BAL">Credit limit (NT$) <small>LIMIT_BAL</small>
+            <input id="LIMIT_BAL" name="LIMIT_BAL" type="number" step="1" required min="1">
+          </label>
+          <label for="AGE">Age <small>AGE</small>
+            <input id="AGE" name="AGE" type="number" step="1" required min="18" max="100">
+          </label>
+          <label for="SEX">Sex <small>SEX</small>
+            <select id="SEX" name="SEX" required>
+              <option value="">Select</option>
+              <option value="1">Male</option>
+              <option value="2">Female</option>
+            </select>
+          </label>
+          <label for="EDUCATION">Education <small>EDUCATION</small>
+            <select id="EDUCATION" name="EDUCATION" required>
+              <option value="">Select</option>
+              <option value="1">Graduate school</option>
+              <option value="2">University</option>
+              <option value="3">High school</option>
+              <option value="4">Other</option>
+            </select>
+          </label>
+          <label for="MARRIAGE">Marital status <small>MARRIAGE</small>
+            <select id="MARRIAGE" name="MARRIAGE" required>
+              <option value="">Select</option>
+              <option value="1">Married</option>
+              <option value="2">Single</option>
+              <option value="3">Other</option>
+            </select>
+          </label>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="repay-heading">
+          <h2 id="repay-heading">Repayment status for the last 6 months</h2>
+          <p id="repay-help" class="help">-1 = paid on time, 0 = revolving credit / minimum payment, 1–8 = months of delay. UCI’s documentation is unclear about -2 and 0. September 2005 is the most recent month.</p>
+          <div class="fields">
+          <label for="PAY_0">September 2005 <small>PAY_0</small>
+            <input id="PAY_0" name="PAY_0" type="number" step="1" required min="-2" max="8" aria-describedby="repay-help">
+          </label>
+          <label for="PAY_2">August 2005 <small>PAY_2</small>
+            <input id="PAY_2" name="PAY_2" type="number" step="1" required min="-2" max="8" aria-describedby="repay-help">
+          </label>
+          <label for="PAY_3">July 2005 <small>PAY_3</small>
+            <input id="PAY_3" name="PAY_3" type="number" step="1" required min="-2" max="8" aria-describedby="repay-help">
+          </label>
+          <label for="PAY_4">June 2005 <small>PAY_4</small>
+            <input id="PAY_4" name="PAY_4" type="number" step="1" required min="-2" max="8" aria-describedby="repay-help">
+          </label>
+          <label for="PAY_5">May 2005 <small>PAY_5</small>
+            <input id="PAY_5" name="PAY_5" type="number" step="1" required min="-2" max="8" aria-describedby="repay-help">
+          </label>
+          <label for="PAY_6">April 2005 <small>PAY_6</small>
+            <input id="PAY_6" name="PAY_6" type="number" step="1" required min="-2" max="8" aria-describedby="repay-help">
+          </label>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="bills-heading">
+          <h2 id="bills-heading">Bill amounts <span>(NT$)</span></h2>
+          <div class="fields">
+          <label for="BILL_AMT1">September 2005 <small>BILL_AMT1</small>
+            <input id="BILL_AMT1" name="BILL_AMT1" type="number" step="1" required>
+          </label>
+          <label for="BILL_AMT2">August 2005 <small>BILL_AMT2</small>
+            <input id="BILL_AMT2" name="BILL_AMT2" type="number" step="1" required>
+          </label>
+          <label for="BILL_AMT3">July 2005 <small>BILL_AMT3</small>
+            <input id="BILL_AMT3" name="BILL_AMT3" type="number" step="1" required>
+          </label>
+          <label for="BILL_AMT4">June 2005 <small>BILL_AMT4</small>
+            <input id="BILL_AMT4" name="BILL_AMT4" type="number" step="1" required>
+          </label>
+          <label for="BILL_AMT5">May 2005 <small>BILL_AMT5</small>
+            <input id="BILL_AMT5" name="BILL_AMT5" type="number" step="1" required>
+          </label>
+          <label for="BILL_AMT6">April 2005 <small>BILL_AMT6</small>
+            <input id="BILL_AMT6" name="BILL_AMT6" type="number" step="1" required>
+          </label>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="payments-heading">
+          <h2 id="payments-heading">Payment amounts <span>(NT$)</span></h2>
+          <div class="fields">
+          <label for="PAY_AMT1">September 2005 <small>PAY_AMT1</small>
+            <input id="PAY_AMT1" name="PAY_AMT1" type="number" step="1" required min="0">
+          </label>
+          <label for="PAY_AMT2">August 2005 <small>PAY_AMT2</small>
+            <input id="PAY_AMT2" name="PAY_AMT2" type="number" step="1" required min="0">
+          </label>
+          <label for="PAY_AMT3">July 2005 <small>PAY_AMT3</small>
+            <input id="PAY_AMT3" name="PAY_AMT3" type="number" step="1" required min="0">
+          </label>
+          <label for="PAY_AMT4">June 2005 <small>PAY_AMT4</small>
+            <input id="PAY_AMT4" name="PAY_AMT4" type="number" step="1" required min="0">
+          </label>
+          <label for="PAY_AMT5">May 2005 <small>PAY_AMT5</small>
+            <input id="PAY_AMT5" name="PAY_AMT5" type="number" step="1" required min="0">
+          </label>
+          <label for="PAY_AMT6">April 2005 <small>PAY_AMT6</small>
+            <input id="PAY_AMT6" name="PAY_AMT6" type="number" step="1" required min="0">
+          </label>
+          </div>
+        </section>
+      </div>
+
+      <div class="submit-row">
+        <button id="submit" class="primary" type="submit">Check risk</button>
+        <p id="request-status" role="status"></p>
+      </div>
+      <section id="request-error" class="error" role="alert" tabindex="-1" hidden>
+        <p id="error-message"></p>
+        <ul id="error-fields" hidden></ul>
+      </section>
+    </form>
+
+    <section id="result" class="card result" aria-labelledby="decision" hidden>
+      <h2 id="decision" tabindex="-1"></h2>
+      <p class="score"><span id="probability"></span> <span>estimated default probability</span></p>
+      <div class="track" aria-hidden="true"><div id="fill"></div><div id="marker"></div></div>
+      <p>Threshold <strong id="threshold"></strong></p>
+      <p>The threshold comes from an assumed 5:1 cost of a missed default versus a false alert in this experiment. It is not a universal risk boundary. Calibration of the score was not evaluated.</p>
+      <p id="disclaimer" class="help"></p>
+    </section>
+
+    <section class="card about" aria-labelledby="about-heading">
+      <h2 id="about-heading">About this model</h2>
+      <p>LoanGuard uses historical account information to estimate next-month credit card default. The gradient boosting model was chosen on a validation set, then evaluated on a reserved test set at the saved threshold.</p>
+      <p id="stats-status" role="status">Loading evaluation summary…</p>
+      <div id="stats" class="stats" hidden>
+        <table>
+          <caption>Single test result at threshold <span id="test-cutoff"></span></caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Result</th></tr></thead>
+          <tbody id="test-metrics"></tbody>
+        </table>
+        <table>
+          <caption>Validation comparison</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">Average precision</th></tr></thead>
+          <tbody id="validation-metrics"></tbody>
+        </table>
+      </div>
+      <p class="help">Limitations: one dataset, a single split, and no fairness analysis.</p>
+    </section>
+  </main>
+</body>
+</html>
