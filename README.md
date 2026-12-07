@@ -89,7 +89,11 @@ The response contains `risk_probability`, `decision`, `threshold`, and
 
 ## 7. Live demo
 
-Placeholder URL after deployment `https://your-loanguard-service.onrender.com/docs`.
+[Live demo](https://loanguard-por1.onrender.com) · [Interactive API docs](https://loanguard-por1.onrender.com/docs) · [Health check](https://loanguard-por1.onrender.com/health)
+
+The live API returned a risk probability of **0.619** (`flag`) for [flag.json](examples/flag.json)
+and **0.053** (`no_flag`) for [no_flag.json](examples/no_flag.json).
+
 The [Render Blueprint](render.yaml) defines a free Docker web service with
 `/health` as its health check. The free instance may take about a minute to
 wake up after it has gone idle. [Render free-service documentation](https://render.com/docs/free)
