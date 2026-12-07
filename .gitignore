@@ -8,3 +8,5 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 /context_export.txt
+docs/LEARNING_LOG.md
+docs/INTERVIEW_NOTES.md
