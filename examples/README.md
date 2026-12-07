@@ -11,3 +11,8 @@ curl -sS -H "Content-Type: application/json" --data-binary "@examples/no_flag.js
 
 Both payloads are synthetic. The filenames describe the expected decisions
 from the committed model and threshold.
+
+| Request | Synthetic repayment history | Risk probability | Decision |
+| --- | --- | ---: | --- |
+| `flag.json` | Each status is 2 and payments are 100 against bills of 15,000. | 0.619498 | `flag` |
+| `no_flag.json` | Each status is 0 and payments cover bills of 40,000. | 0.053190 | `no_flag` |
